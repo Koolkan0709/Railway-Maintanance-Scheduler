@@ -1,0 +1,1262 @@
+<!-- BlockPlan — Engineering Possession Planner (v2) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#080D11; --panel:#0F181E; --panel2:#152029; --panel3:#1B2833;
+  --rule:#243039; --rule2:#2E3E4A; --steel:#61757F;
+  --ink:#E9F1F5; --ink2:#A9BAC4;
+  --green:#3BC07A; --amber:#F0A63C; --red:#E4483D; --info:#6BA6C9;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--void);color:var(--ink);font-family:var(--sans);font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{background:var(--rule2);border:3px solid var(--void);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--steel)}
+
+.eyebrow{font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h2{font-family:var(--cond);font-weight:700;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+.gl{border-bottom:1px dotted var(--steel);cursor:help}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;height:100dvh;min-height:0}
+.app.mini{grid-template-columns:54px 1fr}
+.sidebar{background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;z-index:110}
+.app.float .sidebar{position:fixed;left:0;top:0;bottom:0;width:232px;box-shadow:24px 0 60px rgba(0,0,0,.6)}
+.scrim{display:none}
+.app.float .scrim{display:block;position:fixed;inset:0;background:rgba(4,8,11,.62);z-index:105}
+.brand{padding:11px 12px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:9px;min-height:52px}
+.burger{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--rule2);border-radius:3px}
+.burger:hover{background:var(--panel3)}
+.brand .txt{min-width:0}
+.brand h1{font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brand p{margin-top:1px;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel);font-family:var(--cond);font-weight:600;white-space:nowrap}
+.nav{padding:9px 7px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 9px;border-radius:3px;color:var(--ink2);text-align:left;border-left:2px solid transparent;white-space:nowrap}
+.nav button:hover{background:var(--panel2);color:var(--ink)}
+.nav button.on{background:var(--panel3);color:var(--ink);border-left-color:var(--amber)}
+.nav svg{flex:none}
+.nav .badge{margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--red);color:#fff;padding:1px 5px;border-radius:2px}
+.app.mini:not(.float) .nav .t,
+.app.mini:not(.float) .brand .txt,
+.app.mini:not(.float) .sidefoot{display:none}
+.app.mini:not(.float) .nav button{justify-content:center;padding:9px 0}
+.app.mini:not(.float) .nav .badge{position:absolute;margin:0;transform:translate(11px,-9px)}
+.app.mini:not(.float) .nav button{position:relative}
+.sidefoot{margin-top:auto;padding:11px 13px;border-top:1px solid var(--rule);font-size:10px;color:var(--steel);line-height:1.6}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{flex:none;border-bottom:1px solid var(--rule);background:var(--panel);display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap;min-height:52px}
+.search{flex:1 1 200px;max-width:400px;position:relative;min-width:150px}
+.search input{width:100%;background:var(--void);border:1px solid var(--rule2);border-radius:3px;padding:7px 10px 7px 27px;font-family:var(--mono);font-size:12px}
+.search input::placeholder{color:var(--steel)}
+.search .ic{position:absolute;left:9px;top:8px;color:var(--steel);font-size:12px}
+.results{position:absolute;top:36px;left:0;right:0;background:var(--panel2);border:1px solid var(--rule2);border-radius:3px;z-index:60;max-height:260px;overflow:auto}
+.results button{display:block;width:100%;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.results button:hover{background:var(--panel3)}
+.status{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--rule2);border-radius:3px;font-family:var(--cond);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.lamp{width:9px;height:9px;border-radius:50%;flex:none}
+.lamp.red{background:var(--red);box-shadow:0 0 9px rgba(228,72,61,.8)}
+.lamp.green{background:var(--green);box-shadow:0 0 9px rgba(59,192,122,.7)}
+.lamp.amber{background:var(--amber);box-shadow:0 0 9px rgba(240,166,60,.7)}
+.seg{display:flex;border:1px solid var(--rule2);border-radius:3px;overflow:hidden;flex:none}
+.seg button{padding:6px 11px;font-family:var(--cond);font-weight:600;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--steel);border-right:1px solid var(--rule2);white-space:nowrap}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--panel3);color:var(--ink)}
+.clock{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink2);text-align:right;line-height:1.3;white-space:nowrap}
+.clock span{display:block;font-size:9px;letter-spacing:.13em;color:var(--steel)}
+
+.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:18px;min-height:0}
+.viewhead{margin-bottom:15px}
+.viewhead p{color:var(--ink2);font-size:12px;max-width:78ch;margin-top:5px;line-height:1.6}
+
+/* ---------- dashboard ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:16px}
+.kpi{background:var(--panel);padding:13px 15px}
+.kpi .v{font-family:var(--mono);font-size:28px;font-weight:500;line-height:1;margin:8px 0 5px}
+.kpi .d{font-size:11px;color:var(--steel);line-height:1.5}
+.kpi.alert .v{color:var(--red)} .kpi.good .v{color:var(--green)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--rule);min-width:0}
+.cardhead{padding:11px 13px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cardbody{padding:13px}
+
+.tl{position:relative;padding-left:60px}
+.tl .hr{position:relative;border-top:1px solid var(--rule);height:50px}
+.tl .hr .lab{position:absolute;left:-60px;top:-7px;width:50px;text-align:right;font-family:var(--mono);font-size:10px;color:var(--steel)}
+.tl .ev{position:absolute;left:0;right:6px;padding:5px 8px;border-left:2px solid;background:var(--panel2);border-radius:0 2px 2px 0}
+.tl .ev b{display:block;font-family:var(--mono);font-size:10px;font-weight:500}
+.tl .ev span{font-size:11px;color:var(--ink2)}
+.feed{max-height:380px;overflow:auto}
+.fi{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid var(--rule)}
+.fi .dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex:none}
+.fi b{font-size:12px;font-weight:600;display:block}
+.fi p{font-size:11px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.fi time{font-family:var(--mono);font-size:10px;color:var(--steel);margin-left:auto;flex:none}
+.gloss{display:grid;gap:9px}
+.gloss div{font-size:11.5px;color:var(--ink2);line-height:1.55}
+.gloss b{color:var(--ink);font-family:var(--cond);letter-spacing:.05em;text-transform:uppercase;font-size:11px;display:block}
+
+/* ---------- gantt ---------- */
+.gantt{border:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;height:clamp(340px,64vh,760px);min-height:0}
+.gbar{padding:9px 11px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.legend{display:flex;gap:12px;margin-left:auto;font-size:11px;color:var(--ink2);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+.gwrap{flex:1 1 auto;display:grid;grid-template-columns:200px 1fr;min-height:0}
+.gleft{border-right:1px solid var(--rule2);overflow:hidden;background:var(--panel)}
+.gright{overflow:auto;position:relative;min-width:0}
+.gcanvas{position:relative}
+.ruler{position:sticky;top:0;z-index:20;height:38px;background:var(--panel2);border-bottom:1px solid var(--rule2)}
+.ruler .day{position:absolute;top:0;height:19px;border-left:1px solid var(--rule2);padding:4px 0 0 7px;font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden}
+.ruler .hr{position:absolute;top:19px;height:19px;border-left:1px solid var(--rule);padding:5px 0 0 4px;font-family:var(--mono);font-size:9px;color:var(--steel)}
+.lhead{height:38px;border-bottom:1px solid var(--rule2);background:var(--panel2);display:flex;align-items:center;padding:0 11px}
+.row{position:relative;border-bottom:1px solid var(--rule)}
+.row.grp{background:var(--panel2)}
+.lrow{display:flex;align-items:center;gap:7px;padding:0 11px;border-bottom:1px solid var(--rule);overflow:hidden;white-space:nowrap}
+.lrow.grp{background:var(--panel2);cursor:pointer}
+.lrow .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.lrow .sid{font-family:var(--mono);font-size:10px;color:var(--steel);margin-left:auto}
+.lrow .tw{transition:transform .15s}
+.lrow .tw.cl{transform:rotate(-90deg)}
+.rail{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:11px;
+  background:
+   linear-gradient(var(--rule2),var(--rule2)) 0 0/100% 1px no-repeat,
+   linear-gradient(var(--rule2),var(--rule2)) 0 100%/100% 1px no-repeat,
+   repeating-linear-gradient(90deg,rgba(97,117,127,.28) 0 1px,transparent 1px 9px);
+  opacity:.55}
+.win{position:absolute;top:0;bottom:0;background:rgba(107,166,201,.055);border-left:1px dashed rgba(107,166,201,.35);border-right:1px dashed rgba(107,166,201,.35)}
+.win.ext{background:rgba(240,166,60,.09);border-left:1px dashed rgba(240,166,60,.6);border-right:1px dashed rgba(240,166,60,.6)}
+.now{position:absolute;top:0;bottom:0;width:1px;background:var(--amber);z-index:15;pointer-events:none}
+.now::after{content:"NOW";position:absolute;top:2px;left:3px;font-family:var(--mono);font-size:9px;color:var(--amber)}
+.wo{position:absolute;top:50%;transform:translateY(-50%);height:26px;border-radius:2px;padding:0 7px;display:flex;align-items:center;gap:6px;
+  cursor:grab;user-select:none;font-size:11px;overflow:hidden;border:1px solid;z-index:5;white-space:nowrap;touch-action:none}
+.wo:active{cursor:grabbing}
+.wo b{font-family:var(--mono);font-size:10px;font-weight:500}
+.wo.ok{background:rgba(59,192,122,.16);border-color:rgba(59,192,122,.55);color:#BFEAD3}
+.wo.warn{background:rgba(240,166,60,.16);border-color:rgba(240,166,60,.6);color:#F6DBAF}
+.wo.bad{background:rgba(228,72,61,.18);border-color:var(--red);color:#F6C4C0;
+  background-image:repeating-linear-gradient(45deg,rgba(228,72,61,.22) 0 5px,transparent 5px 10px)}
+.wo.sel{box-shadow:0 0 0 2px var(--amber)}
+.wo.ghost{opacity:.3;pointer-events:none;z-index:4}
+.wo.thin{padding:0;min-width:4px}
+.wo.thin::after{content:'';position:absolute;left:50%;top:-5px;width:1px;height:5px;background:currentColor;opacity:.7}
+.tip{position:fixed;z-index:200;background:var(--panel3);border:1px solid var(--rule2);padding:10px 12px;border-radius:3px;pointer-events:none;max-width:290px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.tip h4{font-family:var(--cond);font-size:13px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+.tip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11px}
+.tip dt{color:var(--steel)}
+.tip dd{font-family:var(--mono);font-size:10.5px;text-align:right}
+
+/* ---------- resolution hub ---------- */
+.hub{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.clist{max-height:none}
+.clist .scr{max-height:60vh;overflow:auto}
+.clist button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);border-left:2px solid transparent}
+.clist button:hover{background:var(--panel2)}
+.clist button.on{background:var(--panel3);border-left-color:var(--amber)}
+.clist .t{font-family:var(--mono);font-size:10px;color:var(--steel);display:flex;justify-content:space-between;gap:8px}
+.clist .h{font-size:12px;margin-top:3px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.col{background:var(--panel);padding:13px;display:flex;flex-direction:column;min-width:0}
+.col h3{font-family:var(--cond);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.col .sub{font-size:11.5px;color:var(--steel);margin-bottom:11px;line-height:1.55}
+.viol{border-left:2px solid var(--red);background:rgba(228,72,61,.07);padding:8px 10px;margin-bottom:8px}
+.viol .k{font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--red)}
+.viol p{font-size:11.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+.move{border:1px solid var(--rule2);padding:9px;margin-bottom:9px;background:var(--panel2)}
+.metrics{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:11px}
+.metrics div{background:var(--panel2);display:flex;justify-content:space-between;gap:10px;padding:6px 9px;font-size:11px}
+.metrics span{font-family:var(--mono);font-size:11px;text-align:right}
+.pos{color:var(--green)} .neg{color:var(--amber)}
+.btn{display:block;width:100%;text-align:center;padding:9px;border:1px solid var(--rule2);font-family:var(--cond);font-weight:600;font-size:12px;letter-spacing:.09em;text-transform:uppercase;border-radius:2px}
+.btn:hover{background:var(--panel3)}
+.btn.go{background:var(--green);color:#04160C;border-color:var(--green)}
+.btn.go:hover{filter:brightness(1.12)}
+.btn.warn{border-color:var(--amber);color:var(--amber)}
+.btn.mt{margin-top:auto}
+.btn.sm{width:auto;padding:6px 12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.empty{border:1px dashed var(--rule2);padding:36px 20px;text-align:center;color:var(--steel)}
+.empty b{display:block;font-family:var(--cond);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+.deadend{border:1px solid var(--red);background:rgba(228,72,61,.05);padding:14px}
+.deadend h3{font-family:var(--cond);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.opt{border:1px solid var(--rule2);background:var(--panel2);padding:12px;display:flex;flex-direction:column;gap:8px}
+.opt p{font-size:11.5px;color:var(--ink2);line-height:1.55;flex:1}
+
+/* ---------- forms + tables ---------- */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;max-width:780px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label{font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel)}
+.f input,.f select{background:var(--void);border:1px solid var(--rule2);border-radius:2px;padding:8px 9px;font-family:var(--mono);font-size:12px;width:100%}
+.f .hint{font-size:10.5px;color:var(--steel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule2);padding:5px 9px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.chip.on{border-color:var(--amber);color:var(--amber);background:rgba(240,166,60,.08)}
+.tblwrap{overflow-x:auto}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--panel2)}
+tr.pick.on td{background:var(--panel3);box-shadow:inset 2px 0 0 var(--amber)}
+.strip{position:relative;height:32px;background:var(--void);border:1px solid var(--rule2);border-radius:2px;overflow:hidden}
+.strip .n{position:absolute;top:0;bottom:0;background:rgba(107,166,201,.10)}
+.strip .dv{position:absolute;top:0;bottom:0;width:1px;background:var(--rule2)}
+.strip .j{position:absolute;top:6px;height:20px;border-radius:2px;border:1px solid;min-width:3px;cursor:pointer}
+.strip .j.ok{background:rgba(59,192,122,.4);border-color:var(--green)}
+.strip .j.warn{background:rgba(240,166,60,.4);border-color:var(--amber)}
+.strip .j.bad{background:rgba(228,72,61,.45);border-color:var(--red)}
+.striplab{display:flex;margin-top:4px}
+.striplab span{flex:1;font-family:var(--mono);font-size:9.5px;color:var(--steel);text-align:center;border-left:1px solid var(--rule)}
+.rstats{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+.rstats div{min-width:88px}
+.rstats b{display:block;font-family:var(--mono);font-size:19px;font-weight:500;margin-top:3px}
+table{width:100%;border-collapse:collapse;min-width:440px}
+th{font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel);text-align:left;padding:9px 11px;border-bottom:1px solid var(--rule2);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid var(--rule);font-size:12px}
+td.m{font-family:var(--mono);font-size:11px;white-space:nowrap}
+.bar{height:5px;background:var(--panel3);border-radius:2px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:300;background:var(--panel3);border:1px solid var(--rule2);border-left:3px solid var(--green);padding:11px 15px;border-radius:3px;font-size:12px;box-shadow:0 12px 34px rgba(0,0,0,.7);max-width:min(560px,92vw)}
+.toast.bad{border-left-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1080px){.split{grid-template-columns:1fr}.hub{grid-template-columns:1fr}.clist .scr{max-height:230px}}
+@media (max-width:820px){.clock{display:none}.gwrap{grid-template-columns:132px 1fr}.gantt{height:clamp(320px,58vh,600px)}}
+@media (max-width:560px){.legend{display:none}.view{padding:13px}}
+</style>
+
+<div class="app" id="app">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar">
+    <div class="brand">
+      <button class="burger" id="burger" title="Show or hide the menu" aria-label="Toggle menu">
+        <svg width="15" height="15" viewBox="0 0 16 16" stroke="#A9BAC4" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+      </button>
+      <div class="txt"><h1>BlockPlan</h1><p>Track work planner</p></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot">
+      Southern Zone · Chennai Division<br>Checked <span class="mono" id="lastpass">—</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <span class="ic mono">/</span>
+        <input id="q" placeholder="Search job or section…" autocomplete="off">
+        <div class="results" id="qr" hidden></div>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="clock"><span>Planning from</span><b id="datum" class="mono"></b></div>
+    </header>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   BlockPlan v2 — night-time track work planner
+   All state in memory. No storage APIs used.
+   ============================================================ */
+
+/* ---------- time helpers ---------- */
+const T0 = new Date(2026, 7, 19, 18, 0, 0);
+const HORIZON = 7 * 1440;
+const NOW = 6 * 60;
+const t = (d, h, m) => d * 1440 + h * 60 + (m || 0) - 18 * 60;
+const abs = min => new Date(T0.getTime() + min * 60000);
+const hhmm = min => { const d = abs(min); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const dayLab = min => abs(min).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+const stamp = min => dayLab(min) + ' ' + hhmm(min);
+const dur = m => (m % 60 === 0) ? (m / 60) + 'h' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+
+/* ---------- reference data ---------- */
+const LINES = [
+  { id: 'L-SUB', name: 'Beach – Tambaram (suburban)', win: [20, 280] },
+  { id: 'L-MAIN', name: 'Arakkonam – Katpadi (main line)', win: [60, 300] }
+];
+const SECTIONS = [
+  { id: 'SEC-01', line: 'L-SUB', name: 'Beach – Park', km: '0.0–2.4' },
+  { id: 'SEC-02', line: 'L-SUB', name: 'Park – Egmore', km: '2.4–5.1' },
+  { id: 'SEC-03', line: 'L-SUB', name: 'Egmore – Mambalam', km: '5.1–11.8' },
+  { id: 'SEC-04', line: 'L-SUB', name: 'Mambalam – Tambaram', km: '11.8–29.5' },
+  { id: 'SEC-05', line: 'L-MAIN', name: 'Arakkonam – Sholinghur', km: '68–91' },
+  { id: 'SEC-06', line: 'L-MAIN', name: 'Sholinghur – Walajah', km: '91–108' },
+  { id: 'SEC-07', line: 'L-MAIN', name: 'Walajah – Katpadi', km: '108–129' }
+];
+const TEAMS = [
+  { id: 'TM-P1', name: 'Track team Alpha', skill: 'Track', base: 'Basin Bridge', shift: 420 },
+  { id: 'TM-P2', name: 'Track team Bravo', skill: 'Track', base: 'Tambaram', shift: 480 },
+  { id: 'TM-O1', name: 'Overhead wire team 1', skill: 'Overhead wire', base: 'Avadi', shift: 420 },
+  { id: 'TM-S1', name: 'Signals team North', skill: 'Signals', base: 'Egmore', shift: 480 },
+  { id: 'TM-B1', name: 'Bridge team 4', skill: 'Bridges', base: 'Arakkonam', shift: 540 }
+];
+const MACHINES = [
+  { id: 'MC-TMP1', name: 'Track tamping machine', depot: 'Basin Bridge' },
+  { id: 'MC-BCM1', name: 'Ballast cleaning machine', depot: 'Tambaram' },
+  { id: 'MC-WLD1', name: 'Rail welding plant', depot: 'Avadi' },
+  { id: 'MC-TWR2', name: 'Overhead wire tower car', depot: 'Avadi' },
+  { id: 'MC-CRN1', name: '140-tonne crane', depot: 'Arakkonam' }
+];
+const SKILL_OF = {
+  'Tamping': 'Track', 'Rail welding': 'Track', 'Ballast cleaning': 'Track',
+  'Overhead wire work': 'Overhead wire', 'Signalling work': 'Signals', 'Bridge inspection': 'Bridges'
+};
+
+/* ---------- jobs ---------- */
+let JOBS = [
+  { id: 'JOB-2401', title: 'Ballast cleaning and tamping', type: 'Tamping', sec: 'SEC-02', start: t(1, 0, 40), len: 220, team: 'TM-P1', mc: ['MC-TMP1'], prio: 1 },
+  { id: 'JOB-2402', title: 'Rail weld renewal, 3 joints', type: 'Rail welding', sec: 'SEC-02', start: t(1, 2, 0), len: 120, team: 'TM-P2', mc: ['MC-WLD1'], prio: 3 },
+  { id: 'JOB-2403', title: 'Overhead wire dropper replacement', type: 'Overhead wire work', sec: 'SEC-01', start: t(1, 0, 30), len: 180, team: 'TM-O1', mc: ['MC-TWR2'], prio: 2 },
+  { id: 'JOB-2404', title: 'Point machine overhaul', type: 'Signalling work', sec: 'SEC-03', start: t(1, 1, 0), len: 150, team: 'TM-S1', mc: [], prio: 2 },
+  { id: 'JOB-2405', title: 'Bridge bearing inspection', type: 'Bridge inspection', sec: 'SEC-05', start: t(2, 1, 10), len: 200, team: 'TM-B1', mc: ['MC-CRN1'], prio: 1 },
+  { id: 'JOB-2406', title: 'Abutment crack survey', type: 'Bridge inspection', sec: 'SEC-07', start: t(2, 2, 0), len: 160, team: 'TM-B1', mc: [], prio: 3 },
+  { id: 'JOB-2407', title: 'Tamping, curve 214', type: 'Tamping', sec: 'SEC-04', start: t(3, 0, 40), len: 200, team: 'TM-P2', mc: ['MC-TMP1'], prio: 2 },
+  { id: 'JOB-2408', title: 'Ballast cleaning', type: 'Ballast cleaning', sec: 'SEC-06', start: t(3, 1, 10), len: 210, team: 'TM-P1', mc: ['MC-BCM1'], prio: 2 },
+  { id: 'JOB-2409', title: 'Tamping, points 41A and 41B', type: 'Tamping', sec: 'SEC-03', start: t(1, 1, 30), len: 150, team: 'TM-P2', mc: ['MC-TMP1'], prio: 2 },
+  { id: 'JOB-2410', title: 'Axle counter recalibration', type: 'Signalling work', sec: 'SEC-06', start: t(4, 1, 20), len: 140, team: 'TM-S1', mc: [], prio: 3 },
+  { id: 'JOB-2411', title: 'Overhead mast earthing audit', type: 'Overhead wire work', sec: 'SEC-04', start: t(4, 0, 30), len: 170, team: 'TM-O1', mc: ['MC-TWR2'], prio: 3 },
+  { id: 'JOB-2412', title: 'Level crossing resurfacing', type: 'Ballast cleaning', sec: 'SEC-04', start: t(5, 5, 10), len: 140, team: 'TM-P2', mc: [], prio: 3 },
+  { id: 'JOB-2413', title: 'Weld defect rectification', type: 'Rail welding', sec: 'SEC-05', start: t(5, 1, 20), len: 160, team: 'TM-P1', mc: ['MC-WLD1'], prio: 1 },
+  { id: 'JOB-2414', title: 'Turnout renewal, stage 1', type: 'Tamping', sec: 'SEC-01', start: t(6, 0, 40), len: 460, team: 'TM-P1', mc: ['MC-TMP1'], prio: 1 },
+  { id: 'JOB-2415', title: 'Cable route trenching', type: 'Signalling work', sec: 'SEC-07', start: t(6, 1, 10), len: 190, team: 'TM-S1', mc: [], prio: 2 }
+];
+
+/* ---------- night windows ---------- */
+const secById = id => SECTIONS.find(s => s.id === id);
+const teamById = id => TEAMS.find(c => c.id === id);
+function windowsFor(secId) {
+  const line = LINES.find(l => l.id === secById(secId).line);
+  const out = [];
+  for (let d = 1; d <= 7; d++) out.push({ s: t(d, 0, 0) + line.win[0], e: t(d, 0, 0) + line.win[1] });
+  return out;
+}
+const winLen = secId => { const w = windowsFor(secId)[0]; return w.e - w.s; };
+const inWindow = (secId, s, e) => windowsFor(secId).some(w => s >= w.s && e <= w.e);
+
+/* ---------- constraint engine ---------- */
+const ov = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+const end = w => w.start + w.len;
+
+function detect(list) {
+  const C = [];
+  const push = (type, sev, ids, headline, detail) =>
+    C.push({ id: 'CF' + (C.length + 1), type, sev, wos: ids, headline, detail });
+
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      const o = ov(a.start, end(a), b.start, end(b));
+      if (!o) continue;
+      if (a.sec === b.sec)
+        push('Section', 'hard', [a.id, b.id], 'Same track, same time',
+          `Both jobs want ${a.sec} closed for the same ${dur(o)} — ${hhmm(Math.max(a.start, b.start))} to ${hhmm(Math.min(end(a), end(b)))}. Only one closure can be granted at a time.`);
+      if (a.team === b.team)
+        push('Team', 'hard', [a.id, b.id], 'Team booked twice',
+          `${teamById(a.team).name} is booked on ${a.sec} and ${b.sec} at once, overlapping by ${dur(o)}.`);
+      const shared = a.mc.filter(e => b.mc.includes(e));
+      if (shared.length)
+        push('Machine', 'hard', [a.id, b.id], 'Machine booked twice',
+          `${shared.map(e => MACHINES.find(x => x.id === e).name).join(', ')} cannot be at ${a.sec} and ${b.sec} at once — ${dur(o)} overlap.`);
+    }
+  }
+  list.forEach(w => {
+    const win = windowsFor(w.sec)[0];
+    if (!inWindow(w.sec, w.start, end(w)) && !w.sanctioned) {
+      if (w.sanctionRequested)
+        push('Extended block', 'soft', [w.id], 'Waiting on approval for a longer closure',
+          `A longer closure has been requested from Control for ${w.id}. Until it is approved, this job runs outside the normal ${hhmm(win.s)}–${hhmm(win.e)} window and would delay trains.`);
+      else
+        push('Night window', 'hard', [w.id], 'Runs outside the night window',
+          `${w.id} runs ${hhmm(w.start)}–${hhmm(end(w))}, but ${w.sec} is only free between ${hhmm(win.s)} and ${hhmm(win.e)}. Trains would be affected.`);
+    }
+    if (w.len > teamById(w.team).shift)
+      push('Shift', 'soft', [w.id], 'Longer than one shift',
+        `${dur(w.len)} of work is more than the ${dur(teamById(w.team).shift)} shift limit for ${teamById(w.team).name}. Split the job or bring in a relief team.`);
+    if (SKILL_OF[w.type] !== teamById(w.team).skill)
+      push('Skill', 'soft', [w.id], 'Team not trained for this work',
+        `${w.type} needs a ${SKILL_OF[w.type]} team. ${teamById(w.team).name} is a ${teamById(w.team).skill} team.`);
+  });
+  return C;
+}
+
+function feasible(w, s, list, over) {
+  const c = Object.assign({}, w, over || {}, { start: s });
+  const e = s + c.len;
+  if (s < NOW || e > HORIZON) return false;
+  if (!inWindow(c.sec, s, e)) return false;
+  for (const o of list) {
+    if (o.id === c.id) continue;
+    if (!ov(s, e, o.start, end(o))) continue;
+    if (o.sec === c.sec) return false;
+    if (o.team === c.team) return false;
+    if (c.mc.some(x => o.mc.includes(x))) return false;
+  }
+  return true;
+}
+
+function earliestSlot(w, list, from) {
+  for (const win of windowsFor(w.sec)) {
+    if (win.e - win.s < w.len) continue;
+    for (let s = Math.max(win.s, from || NOW); s + w.len <= win.e; s += 15)
+      if (feasible(w, s, list)) return s;
+  }
+  return null;
+}
+
+function resourceOption(w, list) {
+  const need = SKILL_OF[w.type];
+  for (const c of TEAMS) {
+    if (c.id === w.team || c.skill !== need || c.shift < w.len) continue;
+    if (feasible(w, w.start, list, { team: c.id })) return { kind: 'swap', start: w.start, team: c.id };
+  }
+  const lineSecs = SECTIONS.filter(s => s.line === secById(w.sec).line).map(s => s.id);
+  let best = null;
+  for (const win of windowsFor(w.sec)) {
+    for (let s = Math.max(win.s, NOW); s + w.len <= win.e; s += 15) {
+      if (!feasible(w, s, list)) continue;
+      const sameNight = list.filter(o => o.id !== w.id && o.team === w.team &&
+        Math.abs(o.start - s) < 1440 && lineSecs.includes(o.sec)).length;
+      const score = sameNight * 1000 - (s - w.start) / 60;
+      if (!best || score > best.score) best = { kind: 'group', start: s, score, grouped: sameNight };
+      if (sameNight > 0) return best;
+    }
+  }
+  return best;
+}
+
+const jobById = id => JOBS.find(w => w.id === id);
+function pickMover(conf) {
+  const set = conf.wos.map(jobById).filter(Boolean);
+  if (set.length === 1) return set[0];
+  return set.slice().sort((a, b) => b.prio - a.prio || a.len - b.len)[0];
+}
+
+function proposals(conf) {
+  const mover = pickMover(conf);
+  if (!mover) return { mover: null, A: null, B: null };
+  const others = JOBS.filter(w => w.id !== mover.id);
+  const a = earliestSlot(mover, others, NOW);
+  const b = resourceOption(mover, others);
+  const A = a === null ? null : {
+    label: 'Move it',
+    tag: 'Fastest reopening',
+    blurb: 'Keeps the same team and machines, and moves the lower-priority job to the first free slot. The track reopens as early as possible.',
+    wo: mover.id, start: a, team: mover.team,
+    metrics: [
+      ['Delay', a >= mover.start ? '+' + dur(a - mover.start) : '−' + dur(mover.start - a), (a - mover.start) > 720 ? 'neg' : 'pos'],
+      ['New slot', stamp(a) + ' → ' + hhmm(a + mover.len), ''],
+      ['Clashes left', '0', 'pos'],
+      ['Team', teamById(mover.team).name, ''],
+      ['Night window used', Math.round(mover.len / winLen(mover.sec) * 100) + '%', '']
+    ]
+  };
+  const B = !b ? null : (b.kind === 'swap' ? {
+    label: 'Swap the team',
+    tag: 'No delay',
+    blurb: 'Keeps the booked slot and hands the job to another trained team that is free that night. Nothing moves in time.',
+    wo: mover.id, start: b.start, team: b.team,
+    metrics: [
+      ['Delay', 'none', 'pos'],
+      ['Slot', stamp(b.start) + ' → ' + hhmm(b.start + mover.len), ''],
+      ['Clashes left', '0', 'pos'],
+      ['Team', teamById(mover.team).name + ' → ' + teamById(b.team).name, ''],
+      ['Travels from', teamById(b.team).base, '']
+    ]
+  } : {
+    label: 'Group the work',
+    tag: 'Fewest trips to site',
+    blurb: 'Moves the job to a night when the same team is already working on this line, so one trip covers both jobs instead of two.',
+    wo: mover.id, start: b.start, team: mover.team,
+    metrics: [
+      ['Delay', '+' + dur(Math.max(0, b.start - mover.start)), (b.start - mover.start) > 720 ? 'neg' : ''],
+      ['New slot', stamp(b.start) + ' → ' + hhmm(b.start + mover.len), ''],
+      ['Clashes left', '0', 'pos'],
+      ['Site trips saved', b.grouped ? '1' : '0', b.grouped ? 'pos' : ''],
+      ['Team already on this line', b.grouped ? 'yes' : 'no', b.grouped ? 'pos' : '']
+    ]
+  });
+  return { mover, A, B };
+}
+
+/* ---------- state + undo ---------- */
+let CONFLICTS = detect(JOBS);
+let page = 'dash', sel = null, selConf = null, zoom = 0.42, collapsed = {}, mode = 'plan';
+let saved = { hours: 0, moves: 0 };
+let history = [];
+/* draft of the work-request form — survives tab changes until filed or cleared */
+const BLANK_DRAFT = () => ({ type: 'Tamping', sec: 'SEC-01', title: '', day: 1, time: '01:00', len: 150, prio: 2, team: 'TM-P1', mc: [], checked: false });
+let DRAFT = BLANK_DRAFT();
+let lastFiled = null;
+let resSel = null;   // { kind:'team'|'machine'|'sec', id } — which resource's own schedule is open
+const snap = () => { history.push(JSON.stringify({ JOBS, saved })); if (history.length > 30) history.shift(); };
+function undo() {
+  if (!history.length) { toast('Nothing to undo.', true); return; }
+  const s = JSON.parse(history.pop());
+  JOBS = s.JOBS; saved = s.saved;
+  recompute(); toast('Last change undone.');
+}
+const confOf = id => CONFLICTS.filter(c => c.wos.includes(id));
+const sevOf = id => { const c = confOf(id); if (c.some(x => x.sev === 'hard')) return 'bad'; if (c.length) return 'warn'; return 'ok'; };
+
+function recompute() {
+  CONFLICTS = detect(JOBS);
+  document.getElementById('lastpass').textContent = new Date().toLocaleTimeString('en-GB');
+  paintStatus(); paintNav(); render();
+}
+function paintStatus() {
+  const hard = CONFLICTS.filter(c => c.sev === 'hard').length, soft = CONFLICTS.length - hard;
+  const lamp = hard ? 'red' : soft ? 'amber' : 'green';
+  const txt = hard ? hard + ' clash' + (hard > 1 ? 'es' : '') + ' to fix' : soft ? soft + ' warning' + (soft > 1 ? 's' : '') : 'All clear';
+  document.getElementById('status').innerHTML = `<span class="lamp ${lamp}"></span><span>${txt}</span>`;
+}
+
+let toastT;
+function toast(msg, bad) {
+  clearTimeout(toastT);
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const d = document.createElement('div');
+  d.className = 'toast' + (bad ? ' bad' : ''); d.textContent = msg;
+  document.body.appendChild(d);
+  toastT = setTimeout(() => d.remove(), 4200);
+}
+
+/* ---------- sidebar ---------- */
+const app = document.getElementById('app');
+let navOpen = window.innerWidth >= 1100;
+function paintShell() {
+  const narrow = window.innerWidth < 1100;
+  app.classList.toggle('mini', !navOpen || narrow);
+  app.classList.toggle('float', navOpen && narrow);
+}
+document.getElementById('burger').onclick = () => { navOpen = !navOpen; paintShell(); };
+document.getElementById('scrim').onclick = () => { navOpen = false; paintShell(); };
+window.addEventListener('resize', () => { paintShell(); if (page === 'gantt') render(); });
+
+const IC = {
+  dash: 'M2 9l6-6 6 6M4 8v6h8V8',
+  gantt: 'M2 4h7M2 8h11M2 12h5',
+  hub: 'M8 2v6m0 3v.5M2.5 13h11L8 2.5 2.5 13z',
+  entry: 'M8 3v10M3 8h10',
+  assets: 'M2 3h12v3H2zM2 7.5h12v3H2zM2 12h12v2H2z'
+};
+const PAGES = [
+  { id: 'dash', k: '1', t: 'Operations overview' },
+  { id: 'gantt', k: '2', t: 'Schedule' },
+  { id: 'hub', k: '3', t: 'Fix clashes' },
+  { id: 'entry', k: '4', t: 'New work request' },
+  { id: 'assets', k: '5', t: 'Teams and machines' }
+];
+function paintNav() {
+  document.getElementById('nav').innerHTML = PAGES.map(p =>
+    `<button data-p="${p.id}" class="${page === p.id ? 'on' : ''}" title="${p.t}">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="${IC[p.id]}"/></svg>
+      <span class="t">${p.t}</span>
+      ${p.id === 'hub' && CONFLICTS.length ? `<span class="badge">${CONFLICTS.length}</span>` : ''}</button>`).join('');
+  document.getElementById('nav').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    page = b.dataset.p;
+    if (app.classList.contains('float')) { navOpen = false; paintShell(); }
+    paintNav(); render(); document.getElementById('view').scrollTop = 0;
+  };
+}
+document.getElementById('datum').textContent = stamp(NOW);
+
+/* ---------- search ---------- */
+const q = document.getElementById('q'), qr = document.getElementById('qr');
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase();
+  if (!v) { qr.hidden = true; return; }
+  const hits = [
+    ...JOBS.filter(w => (w.id + w.title + w.sec).toLowerCase().includes(v)).map(w => ({ k: w.id, s: w.title + ' · ' + w.sec, go: () => { page = 'gantt'; sel = w.id; } })),
+    ...SECTIONS.filter(s => (s.id + s.name).toLowerCase().includes(v)).map(s => ({ k: s.id, s: s.name, go: () => { page = 'gantt'; } }))
+  ].slice(0, 8);
+  qr.hidden = !hits.length;
+  qr.innerHTML = hits.map((h, i) => `<button data-i="${i}"><span class="mono" style="color:var(--amber)">${h.k}</span> <span style="color:var(--ink2)">${h.s}</span></button>`).join('');
+  qr.onclick = e => { const b = e.target.closest('button'); if (!b) return; hits[+b.dataset.i].go(); qr.hidden = true; q.value = ''; paintNav(); render(); };
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === 'Escape') { qr.hidden = true; q.blur(); }
+});
+
+/* ============================================================
+   RENDERERS
+   ============================================================ */
+const view = document.getElementById('view');
+function render() {
+  if (page === 'dash') dash();
+  else if (page === 'gantt') gantt();
+  else if (page === 'hub') hub();
+  else if (page === 'entry') entry();
+  else assets();
+}
+
+/* ---------- 1. dashboard ---------- */
+function dash() {
+  const hard = CONFLICTS.filter(c => c.sev === 'hard');
+  const soon = JOBS.filter(w => w.start >= NOW && w.start < NOW + 2880).sort((a, b) => a.start - b.start);
+  const totalWin = SECTIONS.reduce((a, s) => a + winLen(s.id) * 7, 0);
+  const util = Math.round(JOBS.reduce((a, w) => a + w.len, 0) / totalWin * 100);
+
+  view.innerHTML = `
+  <div class="viewhead"><h2>Operations overview</h2>
+    <p>Trains stop running for a few hours each night. That gap is the only time work on the track is allowed. This page shows what is booked into those gaps this week, and what is clashing.</p></div>
+  <div class="kpis">
+    <div class="kpi"><div class="eyebrow">Track closures, next 48 hours</div><div class="v">${soon.length}</div><div class="d">across ${new Set(soon.map(w => w.sec)).size} sections of track</div></div>
+    <div class="kpi ${hard.length ? 'alert' : 'good'}"><div class="eyebrow">Clashes to fix</div><div class="v">${hard.length}</div><div class="d">${hard.length ? 'these block approval' : 'nothing is blocking approval'}</div></div>
+    <div class="kpi"><div class="eyebrow">Night hours claimed</div><div class="v">${util}<span style="font-size:16px">%</span></div><div class="d">of the week's available night-time</div></div>
+    <div class="kpi good"><div class="eyebrow">Rescheduled this session</div><div class="v">${saved.moves}</div><div class="d">${saved.hours}h of work replanned automatically</div></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="cardhead"><div class="eyebrow">Next 48 hours</div><button class="btn sm" data-go="gantt">Open schedule</button></div>
+      <div class="cardbody"><div class="tl">${timeline(soon)}</div></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card">
+        <div class="cardhead"><div class="eyebrow">What's coming in</div><span class="mono" style="font-size:10px;color:var(--steel)">live</span></div>
+        <div class="feed">${feed()}</div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><div class="eyebrow">Terms used here</div></div>
+        <div class="cardbody gloss">
+          <div><b>Night window</b>The few hours after the last train and before the first, when a section of track can be handed over for work. Typically 00:20–04:40 here.</div>
+          <div><b>Track closure</b>Formal permission to occupy one section of track. Only one can be active per section at a time — that is the rule most clashes break.</div>
+          <div><b>Clash</b>Two jobs asking for the same track, team or machine at the same time, or a job that spills outside the night window.</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page = b.dataset.go; paintNav(); render(); });
+}
+
+function timeline(list) {
+  if (!list.length) return '<p style="color:var(--steel)">Nothing booked in the next 48 hours.</p>';
+  const s0 = NOW, span = 2880, H = 6 * 50;
+  let rows = '';
+  for (let h = 0; h < 6; h++) rows += `<div class="hr"><span class="lab">${hhmm(s0 + h * 480)}</span></div>`;
+  const evs = list.map(w => {
+    const top = (w.start - s0) / span * H;
+    const sv = sevOf(w.id), col = sv === 'bad' ? 'var(--red)' : sv === 'warn' ? 'var(--amber)' : 'var(--green)';
+    return `<div class="ev" style="top:${Math.max(0, Math.min(H - 42, top))}px;border-left-color:${col}">
+      <b style="color:${col}">${w.id} · ${w.sec} · ${hhmm(w.start)}–${hhmm(w.start + w.len)}</b>
+      <span>${w.title} — ${teamById(w.team).name}</span></div>`;
+  }).join('');
+  return rows + evs;
+}
+
+function feed() {
+  const items = CONFLICTS.slice(0, 4).map(c => ({
+    c: c.sev === 'hard' ? 'var(--red)' : 'var(--amber)', t: c.headline, p: c.detail, w: c.wos.join(' / '), time: hhmm(NOW - 12)
+  }));
+  const fixed = [
+    { c: 'var(--info)', t: 'Heavy rain expected, Mambalam–Tambaram', p: 'Warning for 02:00–05:00 on 22 Aug. Open-air ballast work may need to move.', w: 'SEC-04', time: '23:41' },
+    { c: 'var(--info)', t: 'Night windows confirmed for the week', p: 'Control has confirmed the 00:20–04:40 gap on the suburban line for all seven nights.', w: 'L-SUB', time: '22:15' },
+    { c: 'var(--green)', t: 'Tamping machine back in service', p: 'MC-TMP1 has finished its own servicing and is free from tonight.', w: 'MC-TMP1', time: '21:02' }
+  ];
+  return [...items, ...fixed].map(i => `<div class="fi"><span class="dot" style="background:${i.c}"></span>
+    <div style="min-width:0"><b>${i.t}</b><p>${i.p}</p><p class="mono" style="color:var(--steel);margin-top:4px">${i.w}</p></div><time>${i.time}</time></div>`).join('');
+}
+
+/* ---------- 2. schedule ---------- */
+const ZOOMS = [{ n: 'Week', z: 0.10 }, { n: '3 nights', z: 0.22 }, { n: 'One night', z: 0.42 }, { n: 'Close up', z: 1.0 }];
+const ROW = 44;
+
+function gantt() {
+  const groups = LINES.map(l => ({ line: l, secs: SECTIONS.filter(s => s.line === l.id) }));
+  const W = HORIZON * zoom;
+  let left = '<div class="lhead"><span class="eyebrow">Section of track</span></div>', right = '';
+  groups.forEach(g => {
+    const cl = collapsed[g.line.id];
+    left += `<div class="lrow grp" style="height:${ROW}px" data-grp="${g.line.id}">
+      <svg class="tw ${cl ? 'cl' : ''}" width="9" height="9" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="var(--steel)" stroke-width="1.6" fill="none"/></svg>
+      <span class="nm" style="font-family:var(--cond);font-weight:600;letter-spacing:.05em;text-transform:uppercase">${g.line.name}</span></div>`;
+    right += `<div class="row grp" style="height:${ROW}px"></div>`;
+    if (cl) return;
+    g.secs.forEach(s => {
+      left += `<div class="lrow" style="height:${ROW}px"><span class="nm" style="padding-left:16px">${s.name}</span><span class="sid">${s.id}</span></div>`;
+      right += `<div class="row" style="height:${ROW}px" data-sec="${s.id}">
+        <div class="rail"></div>
+        ${windowsFor(s.id).map(w => `<div class="win" style="left:${w.s * zoom}px;width:${(w.e - w.s) * zoom}px"></div>`).join('')}
+        ${JOBS.filter(w => w.sec === s.id && w.sanctioned).map(w => `<div class="win ext" style="left:${w.sanctioned.s * zoom}px;width:${(w.sanctioned.e - w.sanctioned.s) * zoom}px" title="Extended closure approved by Control"></div>`).join('')}
+        ${JOBS.filter(w => w.sec === s.id).map(block).join('')}
+      </div>`;
+    });
+  });
+
+  view.innerHTML = `
+  <div class="viewhead"><h2>Schedule</h2>
+    <p>Each row is one section of track, drawn as a rail. The shaded band is the night window — the only time work is allowed there. Drag a job to move it; everything is re-checked the moment you let go.</p></div>
+  <div class="gantt">
+    <div class="gbar">
+      <div class="seg" id="zoom">${ZOOMS.map(z => `<button data-z="${z.z}" class="${z.z === zoom ? 'on' : ''}">${z.n}</button>`).join('')}</div>
+      <div class="seg" id="mode" title="Live is read-only. Plan commits changes to the weekly plan. Scenario lets you test changes without committing them.">
+        ${[['live', 'Live'], ['plan', 'Plan'], ['scenario', 'Scenario']].map(m => `<button data-m="${m[0]}" class="${m[0] === mode ? 'on' : ''}">${m[1]}</button>`).join('')}
+      </div>
+      <button class="btn sm" id="optall">Fix everything it can</button>
+      <button class="btn sm" id="undo">Undo</button>
+      <div class="legend">
+        <span><i style="background:rgba(59,192,122,.35);border:1px solid var(--green)"></i>OK</span>
+        <span><i style="background:rgba(240,166,60,.35);border:1px solid var(--amber)"></i>Warning</span>
+        <span><i style="background:rgba(228,72,61,.4);border:1px solid var(--red)"></i>Clash</span>
+        <span><i style="background:rgba(107,166,201,.18);border:1px dashed rgba(107,166,201,.6)"></i>Night window</span>
+        <span><i style="background:rgba(240,166,60,.18);border:1px dashed rgba(240,166,60,.6)"></i>Approved extension</span>
+      </div>
+    </div>
+    <div class="gwrap">
+      <div class="gleft" id="gleft">${left}</div>
+      <div class="gright" id="gright"><div class="gcanvas" style="width:${W}px">
+        <div class="ruler">${ruler()}</div>${right}
+        <div class="now" style="left:${NOW * zoom}px;top:38px"></div>
+      </div></div>
+    </div>
+  </div>
+  <p class="mono" style="color:var(--steel);font-size:10.5px;margin-top:9px">${mode === 'live' ? 'Live view — read only. Switch to Plan to make changes.' : mode === 'scenario' ? 'Scenario — changes are held for review and are not issued to the teams.' : 'Plan — changes here are committed to the weekly plan.'}</p>`;
+
+  const gr = document.getElementById('gright'), gl = document.getElementById('gleft');
+  gr.onscroll = () => gl.scrollTop = gr.scrollTop;
+  gr.scrollLeft = Math.max(0, NOW * zoom - 120);
+  document.getElementById('zoom').onclick = e => { const b = e.target.closest('button'); if (b) { zoom = +b.dataset.z; render(); } };
+  document.getElementById('mode').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m; render();
+    toast(mode === 'live' ? 'Live view — nothing can be changed here.' : mode === 'scenario' ? 'Scenario mode — test changes without committing them.' : 'Plan mode — drag jobs to reschedule.');
+  };
+  document.getElementById('optall').onclick = optimiseAll;
+  document.getElementById('undo').onclick = undo;
+  gl.querySelectorAll('[data-grp]').forEach(el => el.onclick = () => { collapsed[el.dataset.grp] = !collapsed[el.dataset.grp]; render(); });
+  wireBlocks();
+}
+
+function ruler() {
+  let h = '';
+  for (let d = 0; d < 7; d++) {
+    const s = d * 1440;
+    h += `<div class="day" style="left:${s * zoom}px;width:${1440 * zoom}px">night of ${dayLab(s + 720)}</div>`;
+    const step = zoom > 0.6 ? 60 : zoom > 0.3 ? 180 : 360;
+    for (let m = 0; m < 1440; m += step)
+      h += `<div class="hr" style="left:${(s + m) * zoom}px">${zoom > 0.16 ? hhmm(s + m) : ''}</div>`;
+  }
+  return h;
+}
+
+function block(w) {
+  const px = w.len * zoom;                       // true width — never inflated past the window band
+  const showId = px > 34, showTitle = px > 110;
+  return `<div class="wo ${sevOf(w.id)} ${px < 14 ? 'thin' : ''} ${sel === w.id ? 'sel' : ''}" data-wo="${w.id}"
+    style="left:${w.start * zoom}px;width:${Math.max(4, px)}px">
+    ${showId ? `<b>${w.id.replace('JOB-', '')}</b>` : ''}${showTitle ? `<span style="overflow:hidden;text-overflow:ellipsis">${w.title}</span>` : ''}</div>`;
+}
+
+let tip;
+function wireBlocks() {
+  view.querySelectorAll('.wo').forEach(el => {
+    const w = jobById(el.dataset.wo);
+    el.tabIndex = 0;
+    el.onmouseenter = e => showTip(w, e);
+    el.onmousemove = posTip;
+    el.onmouseleave = hideTip;
+    el.onfocus = () => { const r = el.getBoundingClientRect(); showTip(w, { clientX: r.left, clientY: r.bottom }); };
+    el.onblur = hideTip;
+    el.onclick = () => {
+      sel = w.id;
+      const c = confOf(w.id);
+      if (c.length) { selConf = c[0].id; page = 'hub'; paintNav(); render(); } else render();
+    };
+    el.onpointerdown = ev => startDrag(ev, el, w);
+  });
+}
+function showTip(w, e) {
+  hideTip();
+  const cs = confOf(w.id);
+  tip = document.createElement('div'); tip.className = 'tip';
+  tip.innerHTML = `<h4>${w.id} — ${w.title}</h4>
+    <dl><dt>Section</dt><dd>${w.sec} · km ${secById(w.sec).km}</dd>
+    <dt>Closure</dt><dd>${stamp(w.start)} → ${hhmm(w.start + w.len)}</dd>
+    <dt>Length</dt><dd>${dur(w.len)}</dd>
+    <dt>Team</dt><dd>${teamById(w.team).name}</dd>
+    <dt>Machines</dt><dd>${w.mc.length ? w.mc.join(', ') : 'none'}</dd>
+    <dt>Priority</dt><dd>${['', 'P1 safety', 'P2 planned', 'P3 routine'][w.prio]}</dd></dl>
+    ${cs.length ? `<p style="margin-top:8px;font-size:11px;color:var(--red);line-height:1.5">${cs.map(c => '▲ ' + c.headline).join('<br>')}</p>` : '<p style="margin-top:8px;font-size:11px;color:var(--green)">✓ No clashes</p>'}
+    ${w.sanctioned ? '<p style="margin-top:6px;font-size:11px;color:var(--amber)">Extended closure approved by Control</p>' : ''}`;
+  document.body.appendChild(tip); posTip(e);
+}
+function posTip(e) { if (!tip) return; tip.style.left = Math.min(window.innerWidth - 305, e.clientX + 14) + 'px'; tip.style.top = Math.min(window.innerHeight - 210, e.clientY + 14) + 'px'; }
+function hideTip() { if (tip) { tip.remove(); tip = null; } }
+
+function startDrag(ev, el, w) {
+  if (mode === 'live') { toast('Live view is read-only. Switch to Plan to move jobs.', true); return; }
+  ev.preventDefault(); hideTip();
+  const x0 = ev.clientX, s0 = w.start;
+  const ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel');
+  el.parentNode.appendChild(ghost);
+  el.setPointerCapture(ev.pointerId);
+  let moved = false;
+  const move = e => {
+    const dm = Math.round((e.clientX - x0) / zoom / 15) * 15;
+    if (dm) moved = true;
+    const ns = Math.max(0, Math.min(HORIZON - w.len, s0 + dm));
+    el.style.left = ns * zoom + 'px';
+    const lab = el.querySelector('b'); if (lab) lab.textContent = hhmm(ns);
+  };
+  const up = e => {
+    el.releasePointerCapture(ev.pointerId);
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
+    ghost.remove();
+    const dm = Math.round((e.clientX - x0) / zoom / 15) * 15;
+    if (!dm && !moved) { render(); return; }
+    snap();
+    w.start = Math.max(0, Math.min(HORIZON - w.len, s0 + dm));
+    sel = w.id;
+    const before = CONFLICTS.filter(c => c.sev === 'hard').length;
+    recompute();
+    const now = CONFLICTS.filter(c => c.sev === 'hard').length;
+    toast(`${w.id} moved to ${stamp(w.start)} — ${now} clash${now === 1 ? '' : 'es'} left` + (now > before ? ' (that created a new one)' : ''), now > before);
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+}
+
+/* ---------- 3. fix clashes ---------- */
+function hub() {
+  if (!CONFLICTS.length) {
+    view.innerHTML = `<div class="viewhead"><h2>Fix clashes</h2></div>
+      <div class="empty"><b>All clear</b>Every job sits inside a night window with no track, team or machine clash.
+      <div class="actions" style="justify-content:center"><button class="btn sm" data-go="gantt">Back to schedule</button></div></div>`;
+    view.querySelector('[data-go]').onclick = () => { page = 'gantt'; paintNav(); render(); };
+    return;
+  }
+  if (!selConf || !CONFLICTS.find(c => c.id === selConf)) selConf = CONFLICTS[0].id;
+  const c = CONFLICTS.find(x => x.id === selConf);
+  const { mover, A, B } = proposals(c);
+  const stuck = !A && !B;
+
+  view.innerHTML = `
+  <div class="viewhead"><h2>Fix clashes</h2>
+    <p>Every clash comes with two ways out. They are not the same answer — one reopens the track sooner, the other saves people and machines. Pick whichever matters more tonight, or handle it yourself.</p></div>
+  <div class="hub">
+    <div class="card clist">
+      <div class="cardhead"><div class="eyebrow">Open clashes · ${CONFLICTS.length}</div></div>
+      <div class="scr">${CONFLICTS.map(x => `<button data-c="${x.id}" class="${x.id === selConf ? 'on' : ''}">
+        <div class="t"><span style="color:${x.sev === 'hard' ? 'var(--red)' : 'var(--amber)'}">${x.type}</span><span>${x.wos.map(i => i.replace('JOB-', '')).join(' · ')}</span></div>
+        <div class="h">${x.headline}</div></button>`).join('')}</div>
+    </div>
+    <div>
+      <div class="cols">
+        <div class="col">
+          <h3 style="color:var(--red)">What's wrong</h3>
+          <div class="sub">The exact rule being broken.</div>
+          <div class="viol"><div class="k">${c.type} · ${c.sev === 'hard' ? 'must fix' : 'warning'}</div><p>${c.detail}</p></div>
+          ${c.wos.map(id => { const w = jobById(id); if (!w) return ''; return `<div class="move">
+            <div class="mono" style="font-size:11px;color:var(--amber)">${w.id} · P${w.prio}</div>
+            <div style="font-size:12px;margin:3px 0 5px">${w.title}</div>
+            <div class="mono" style="font-size:11px;color:var(--ink2);line-height:1.6">${w.sec} · ${stamp(w.start)} → ${hhmm(w.start + w.len)}<br>${teamById(w.team).name}<br>${w.mc.join(', ') || 'no machines'}</div></div>`; }).join('')}
+          ${mover ? `<div class="mono" style="font-size:10.5px;color:var(--steel);margin-top:auto">Suggestions below move ${mover.id} — lowest priority and shortest of the two.</div>` : ''}
+        </div>
+        ${(stuck || c.type === 'Extended block') ? '' : altCol(A, 'A') + altCol(B, 'B')}
+      </div>
+      ${c.type === 'Extended block' ? pendingPanel(mover) : (stuck ? deadEnd(c, mover) : '')}
+      <div class="actions">
+        <button class="btn warn sm" id="manual">Move it myself on the schedule</button>
+        <button class="btn sm" id="optall2">Fix everything it can</button>
+        <button class="btn sm" id="undo2">Undo</button>
+      </div>
+    </div>
+  </div>`;
+
+  view.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { selConf = b.dataset.c; render(); });
+  view.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyAlt(b.dataset.apply === 'A' ? A : B));
+  const sp = document.getElementById('dosplit'); if (sp) sp.onclick = () => splitJob(mover);
+  const es = document.getElementById('doesc'); if (es) es.onclick = () => escalate(mover);
+  const sy = document.getElementById('sancyes'); if (sy) sy.onclick = () => sanction(mover, true);
+  const sn = document.getElementById('sancno'); if (sn) sn.onclick = () => sanction(mover, false);
+  const sw = document.getElementById('sancwait'); if (sw) sw.onclick = () => toast('Left pending. It stays amber until Control answers.');
+  const dg = document.getElementById('dogantt'); if (dg) dg.onclick = () => { sel = mover ? mover.id : null; page = 'gantt'; paintNav(); render(); };
+  document.getElementById('manual').onclick = () => {
+    sel = mover ? mover.id : null; page = 'gantt'; paintNav(); render();
+    toast('Drag the job to a new slot — it is re-checked as soon as you let go.');
+  };
+  document.getElementById('optall2').onclick = optimiseAll;
+  document.getElementById('undo2').onclick = undo;
+}
+
+function altCol(alt, key) {
+  if (!alt) return `<div class="col"><h3>Option ${key}</h3><div class="sub">Nothing available.</div>
+    <p style="font-size:11.5px;color:var(--ink2);line-height:1.6">Every slot in the next seven nights is taken by a higher-priority job, or the team and machine needed are already committed.</p></div>`;
+  return `<div class="col">
+    <h3>Option ${key} — ${alt.label}</h3>
+    <div class="sub"><span class="eyebrow" style="color:var(--info)">${alt.tag}</span><br>${alt.blurb}</div>
+    <div class="metrics">${alt.metrics.map(m => `<div><span style="font-family:var(--sans);color:var(--ink2)">${m[0]}</span><span class="${m[2] || ''}">${m[1]}</span></div>`).join('')}</div>
+    <button class="btn go mt" data-apply="${key}">Use option ${key}</button>
+  </div>`;
+}
+
+/* the honest dead-end: no slot exists, so offer what a planner would actually do */
+function deadEnd(c, mover) {
+  if (!mover) return '';
+  const wl = winLen(mover.sec);
+  const parts = Math.ceil(mover.len / (wl - 20));
+  const canSplit = mover.len > wl - 20;
+  return `<div class="deadend" style="margin-top:14px">
+    <h3>No slot exists for this one</h3>
+    <p style="font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:12px">
+      ${mover.id} needs ${dur(mover.len)} of closed track, but the night window on ${mover.sec} is only ${dur(wl)} long. No amount of reshuffling fits it into one night. These are the three things a planner can actually do:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px">
+      <div class="opt">
+        <b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">1 · Split across nights</b>
+        <p>Break the job into ${parts} stages of about ${dur(Math.ceil(mover.len / parts / 15) * 15)} each and run them on separate nights — the earliest the schedule allows. The track is handed back each morning.</p>
+        <button class="btn go" id="dosplit" ${canSplit ? '' : 'disabled'}>Split into ${parts} stages</button>
+      </div>
+      <div class="opt">
+        <b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">2 · Ask for a longer closure</b>
+        <p>Send a request to Control for an extended block. Trains would be diverted or delayed, so this needs approval — it stays flagged as a warning until it comes back.</p>
+        <button class="btn warn" id="doesc">Request longer closure</button>
+      </div>
+      <div class="opt">
+        <b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">3 · Decide yourself</b>
+        <p>Open the schedule and place the job by hand. Whatever you choose is still checked against every other job, and logged.</p>
+        <button class="btn" id="dogantt">Open schedule</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function splitJob(w) {
+  if (mode === 'live') { toast('Live view is read-only.', true); return; }
+  snap();
+  const usable = winLen(w.sec) - 20;
+  const parts = Math.ceil(w.len / usable);
+  const each = Math.ceil(w.len / parts / 15) * 15;
+  const rest = JOBS.filter(x => x.id !== w.id);
+  const made = [];
+  let from = NOW;
+  for (let i = 0; i < parts; i++) {
+    const len = (i === parts - 1) ? w.len - each * (parts - 1) : each;
+    const stage = Object.assign({}, w, { id: w.id + '-' + (i + 1), title: w.title + ` (stage ${i + 1} of ${parts})`, len: Math.max(15, len) });
+    const s = earliestSlot(stage, rest.concat(made), from);
+    if (s === null) { toast('Could not place every stage inside the next seven nights.', true); return; }
+    stage.start = s; made.push(stage); from = s + 60;
+  }
+  JOBS = rest.concat(made);
+  saved.moves += parts; saved.hours += Math.round(w.len / 60);
+  selConf = null; recompute();
+  toast(`${w.id} split into ${parts} stages, first one ${stamp(made[0].start)}.`);
+}
+
+function escalate(w) {
+  if (mode === 'live') { toast('Live view is read-only.', true); return; }
+  snap();
+  w.sanctionRequested = true;
+  selConf = null; recompute();
+  toast(`Longer closure requested from Control for ${w.id}. It stays a warning until Control answers.`);
+}
+function sanction(w, approved) {
+  if (mode === 'live') { toast('Live view is read-only.', true); return; }
+  snap();
+  if (approved) { w.sanctioned = { s: w.start, e: w.start + w.len }; delete w.sanctionRequested; }
+  else { delete w.sanctionRequested; }
+  selConf = null; recompute();
+  toast(approved
+    ? `Control approved the extended closure for ${w.id}. It now runs ${hhmm(w.start)}–${hhmm(w.start + w.len)} with trains diverted.`
+    : `Control refused the extended closure for ${w.id}. It is a clash again — split it or move it.`, !approved);
+}
+function pendingPanel(w) {
+  const win = windowsFor(w.sec)[0];
+  return `<div class="deadend" style="margin-top:14px;border-color:var(--amber);background:rgba(240,166,60,.05)">
+    <h3 style="color:var(--amber)">Waiting on Control</h3>
+    <p style="font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:12px">
+      ${w.id} needs the track from ${hhmm(w.start)} to ${hhmm(w.start + w.len)}, past the normal ${hhmm(win.s)}–${hhmm(win.e)} window on ${w.sec}.
+      A request for a longer closure has gone to the control office. They decide whether trains can be diverted or delayed to cover the extra time —
+      that decision is theirs, not the planner's, which is why the job stays amber rather than green. In a live system the answer arrives back
+      automatically; here you can record it yourself.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px">
+      <div class="opt"><b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">Control approved it</b>
+        <p>The longer closure is granted. The job clears completely and the schedule shows the extended closure so nobody plans over it.</p>
+        <button class="btn go" id="sancyes">Record approval</button></div>
+      <div class="opt"><b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">Control refused it</b>
+        <p>No extra time available. The job goes back to being a clash and has to be split across nights or moved instead.</p>
+        <button class="btn warn" id="sancno">Record refusal</button></div>
+      <div class="opt"><b style="font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;font-size:12px">Still waiting</b>
+        <p>Leave it as it is. It stays amber on the schedule and in the overview, so it is never mistaken for approved work.</p>
+        <button class="btn" id="sancwait">Leave pending</button></div>
+    </div></div>`;
+}
+
+function applyAlt(alt) {
+  if (!alt) return;
+  if (mode === 'live') { toast('Live view is read-only. Switch to Plan to make changes.', true); return; }
+  snap();
+  const w = jobById(alt.wo);
+  const shift = Math.abs(alt.start - w.start);
+  w.start = alt.start; if (alt.team) w.team = alt.team;
+  saved.moves++; saved.hours += Math.round(w.len / 60);
+  selConf = null; sel = w.id;
+  recompute();
+  const left = CONFLICTS.filter(c => c.sev === 'hard').length;
+  toast(`${alt.label}: ${w.id} now ${stamp(w.start)}${shift ? ' (' + dur(shift) + ' later)' : ''}. ${left} clash${left === 1 ? '' : 'es'} left.`);
+}
+
+function optimiseAll() {
+  if (mode === 'live') { toast('Live view is read-only.', true); return; }
+  snap();
+  let guard = 0, fixed = 0; const stuck = new Set();
+  while (guard++ < 40) {
+    const c = CONFLICTS.find(x => x.sev === 'hard' && !stuck.has(x.type + x.wos.join()));
+    if (!c) break;
+    const { A, B } = proposals(c);
+    const pick = A || B;
+    if (!pick) { stuck.add(c.type + c.wos.join()); continue; }
+    const w = jobById(pick.wo);
+    w.start = pick.start; if (pick.team) w.team = pick.team;
+    fixed++; saved.moves++; saved.hours += Math.round(w.len / 60);
+    CONFLICTS = detect(JOBS);
+  }
+  recompute();
+  const left = CONFLICTS.filter(c => c.sev === 'hard').length;
+  if (fixed && left) { page = 'hub'; selConf = null; paintNav(); render(); }
+  toast(fixed
+    ? `Fixed ${fixed} clash${fixed === 1 ? '' : 'es'} automatically. ${left ? left + ' need' + (left === 1 ? 's' : '') + ' a decision from you.' : 'Schedule is clear.'}`
+    : 'Nothing left that can be fixed automatically.', !fixed);
+}
+
+/* ---------- 4. new work request ---------- */
+function nextJobId() {
+  let n = 2416;
+  while (JOBS.some(j => j.id === 'JOB-' + n || j.id.startsWith('JOB-' + n + '-'))) n++;
+  return 'JOB-' + n;
+}
+function draftToJob(id) {
+  const [h, m] = String(DRAFT.time || '01:00').split(':').map(Number);
+  return {
+    id: id, title: (DRAFT.title || '').trim() || 'Untitled request', type: DRAFT.type, sec: DRAFT.sec,
+    start: t(+DRAFT.day, h || 0, m || 0), len: Math.max(15, +DRAFT.len || 15),
+    team: DRAFT.team, mc: [...DRAFT.mc], prio: +DRAFT.prio
+  };
+}
+function checkDraft() {
+  const w = draftToJob('JOB-NEW');
+  return { job: w, found: detect([...JOBS, w]).filter(c => c.wos.includes('JOB-NEW')) };
+}
+function draftPanel() {
+  if (!DRAFT.checked) return '';
+  const { job, found } = checkDraft();
+  return found.length
+    ? `<div class="card"><div class="cardhead"><div class="eyebrow" style="color:var(--red)">${found.length} problem${found.length > 1 ? 's' : ''} with this request</div>
+         <span class="mono" style="font-size:10px;color:var(--steel)">${stamp(job.start)} → ${hhmm(job.start + job.len)}</span></div>
+       <div class="cardbody">${found.map(c => `<div class="viol"><div class="k">${c.type}</div><p>${c.detail.replace(/JOB-NEW/g, 'this request')}</p></div>`).join('')}
+       <p style="font-size:11.5px;color:var(--steel);margin-top:6px">You can still file it — it will go straight to Fix clashes with two suggested ways out.</p></div></div>`
+    : `<div class="card"><div class="cardbody" style="border-left:2px solid var(--green)">
+        <b style="color:var(--green)">Looks clear.</b> <span style="color:var(--ink2)">${stamp(job.start)} → ${hhmm(job.start + job.len)} on ${job.sec}. Fits inside the night window with no track, team or machine clash.</span></div></div>`;
+}
+function filedPanel() {
+  if (!lastFiled) return '';
+  const w = jobById(lastFiled.id);
+  if (!w) { lastFiled = null; return ''; }
+  const bad = lastFiled.problems;
+  return `<div class="card" style="border-left:3px solid ${bad ? 'var(--amber)' : 'var(--green)'}">
+    <div class="cardhead"><div class="eyebrow" style="color:${bad ? 'var(--amber)' : 'var(--green)'}">${w.id} added to the schedule</div>
+      <span class="mono" style="font-size:10px;color:var(--steel)">${JOBS.length} jobs in the plan</span></div>
+    <div class="cardbody">
+      <div style="font-size:13px;margin-bottom:4px">${w.title}</div>
+      <div class="mono" style="font-size:11.5px;color:var(--ink2);line-height:1.7">${w.sec} · ${secById(w.sec).name}<br>${stamp(w.start)} → ${hhmm(w.start + w.len)} (${dur(w.len)})<br>${teamById(w.team).name}${w.mc.length ? ' · ' + w.mc.join(', ') : ''}</div>
+      ${bad ? `<p style="font-size:11.5px;color:var(--amber);margin-top:8px">It clashes with work already booked. Open Fix clashes to see the two ways out.</p>` : ''}
+      <div class="actions">
+        <button class="btn sm" id="seeit">Show it on the schedule</button>
+        ${bad ? '<button class="btn warn sm" id="fixit">Fix the clash</button>' : ''}
+        <button class="btn sm" id="undofile">Undo</button>
+      </div>
+    </div></div>`;
+}
+function entry() {
+  view.innerHTML = `
+  <div class="viewhead"><h2>New work request</h2>
+    <p>File a job here. Before it is accepted it is checked against the night window for that section, the team roster and the machine bookings — so a clash is caught now, not at 01:00 with a team already on site. What you type is kept if you switch tabs to check something.</p></div>
+  <div class="form" id="wof">
+    <div class="f"><label>Type of work</label><select name="type">${Object.keys(SKILL_OF).map(k => `<option ${k === DRAFT.type ? 'selected' : ''}>${k}</option>`).join('')}</select><span class="hint">Sets which team is qualified.</span></div>
+    <div class="f"><label>Section of track</label><select name="sec">${SECTIONS.map(s => `<option value="${s.id}" ${s.id === DRAFT.sec ? 'selected' : ''}>${s.id} — ${s.name}</option>`).join('')}</select></div>
+    <div class="f full"><label>What needs doing</label><input name="title" value="${(DRAFT.title || '').replace(/"/g, '&quot;')}" placeholder="e.g. Rail weld renewal, 3 joints"></div>
+    <div class="f"><label>Night</label><select name="day">${[1, 2, 3, 4, 5, 6, 7].map(d => `<option value="${d}" ${d === +DRAFT.day ? 'selected' : ''}>${dayLab(t(d, 1, 0))}</option>`).join('')}</select></div>
+    <div class="f"><label>Start time</label><input name="time" value="${DRAFT.time}" placeholder="HH:MM"><span class="hint">Night window is roughly 00:20–04:40.</span></div>
+    <div class="f"><label>How long (minutes)</label><input name="len" type="number" value="${DRAFT.len}" min="15" step="15"></div>
+    <div class="f"><label>Priority</label><select name="prio">${[[1, 'P1 — safety'], [2, 'P2 — planned'], [3, 'P3 — routine']].map(o => `<option value="${o[0]}" ${o[0] === +DRAFT.prio ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    <div class="f full"><label>Team</label><div class="chips" id="teamchips">${TEAMS.map(c => `<button class="chip ${c.id === DRAFT.team ? 'on' : ''}" data-team="${c.id}">${c.name} <span style="color:var(--steel)">${c.skill}</span></button>`).join('')}</div></div>
+    <div class="f full"><label>Machines needed</label><div class="chips" id="mcchips">${MACHINES.map(e => `<button class="chip ${DRAFT.mc.includes(e.id) ? 'on' : ''}" data-mc="${e.id}">${e.name}</button>`).join('')}</div></div>
+    <div class="f full actions">
+      <button class="btn go sm" id="add">Add to schedule</button>
+      <button class="btn sm" id="check">Check it first</button>
+      <button class="btn sm" id="clear">Clear form</button>
+    </div>
+  </div>
+  <div style="margin-top:16px;max-width:820px;display:grid;gap:13px">${filedPanel()}${draftPanel()}</div>`;
+
+  const form = view.querySelector('#wof');
+  const fld = n => form.querySelector('[name="' + n + '"]');
+  const sync = () => {
+    ['type', 'sec', 'title', 'day', 'time', 'len', 'prio'].forEach(k => { const el = fld(k); if (el) DRAFT[k] = el.value; });
+  };
+  form.addEventListener('input', sync);
+  form.addEventListener('change', sync);
+
+  view.querySelector('#teamchips').onclick = e => {
+    const b = e.target.closest('[data-team]'); if (!b) return;
+    DRAFT.team = b.dataset.team;
+    view.querySelectorAll('[data-team]').forEach(x => x.classList.toggle('on', x.dataset.team === DRAFT.team));
+  };
+  view.querySelector('#mcchips').onclick = e => {
+    const b = e.target.closest('[data-mc]'); if (!b) return;
+    const id = b.dataset.mc;
+    DRAFT.mc = DRAFT.mc.includes(id) ? DRAFT.mc.filter(x => x !== id) : [...DRAFT.mc, id];
+    b.classList.toggle('on');
+  };
+
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); document.getElementById('add').click(); } });
+  document.getElementById('check').onclick = () => { sync(); DRAFT.checked = true; render(); };
+  document.getElementById('clear').onclick = () => { DRAFT = BLANK_DRAFT(); lastFiled = null; render(); toast('Form cleared.'); };
+
+  const see = document.getElementById('seeit');
+  if (see) see.onclick = () => { sel = lastFiled.id; page = 'gantt'; paintNav(); render(); };
+  const fix = document.getElementById('fixit');
+  if (fix) fix.onclick = () => { selConf = null; page = 'hub'; paintNav(); render(); };
+  const un = document.getElementById('undofile');
+  if (un) un.onclick = () => { lastFiled = null; undo(); };
+
+  document.getElementById('add').onclick = () => {
+    sync();
+    if (!(DRAFT.title || '').trim()) { toast('Add a short description of what needs doing.', true); fld('title').focus(); return; }
+    snap();
+    const job = draftToJob(nextJobId());
+    JOBS.push(job);
+    const problems = detect(JOBS).filter(c => c.wos.includes(job.id)).length;
+    lastFiled = { id: job.id, problems: problems };
+    DRAFT = BLANK_DRAFT();
+    recompute();
+    toast(problems
+      ? `${job.id} added — it clashes with ${problems} existing booking${problems > 1 ? 's' : ''}.`
+      : `${job.id} added to the schedule, ${stamp(job.start)}.`, !!problems);
+  };
+}
+
+/* ---------- 5. teams and machines ---------- */
+const NIGHT_BANDS = (() => { const o = []; for (let d = 1; d <= 7; d++) o.push({ s: t(d, 0, 0) + 20, e: t(d, 0, 0) + 300 }); return o; })();
+
+function jobsFor(r) {
+  if (r.kind === 'team') return JOBS.filter(w => w.team === r.id);
+  if (r.kind === 'machine') return JOBS.filter(w => w.mc.includes(r.id));
+  return JOBS.filter(w => w.sec === r.id);
+}
+function resName(r) {
+  if (r.kind === 'team') return teamById(r.id).name;
+  if (r.kind === 'machine') return MACHINES.find(m => m.id === r.id).name;
+  return secById(r.id).name;
+}
+function strip(list) {
+  const pc = m => (m / HORIZON * 100);
+  return `<div class="strip">
+    ${NIGHT_BANDS.map(b => `<div class="n" style="left:${pc(b.s)}%;width:${pc(b.e - b.s)}%"></div>`).join('')}
+    ${[1, 2, 3, 4, 5, 6].map(i => `<div class="dv" style="left:${pc(i * 1440)}%"></div>`).join('')}
+    ${list.map(w => `<div class="j ${sevOf(w.id)}" data-jump="${w.id}" style="left:${pc(w.start)}%;width:${Math.max(0.35, pc(w.len))}%" title="${w.id} · ${stamp(w.start)}"></div>`).join('')}
+  </div>
+  <div class="striplab">${[0, 1, 2, 3, 4, 5, 6].map(d => `<span>${dayLab(d * 1440 + 720).replace(/ \d{4}/, '')}</span>`).join('')}</div>`;
+}
+function resPanel() {
+  if (!resSel) return `<div class="card" style="margin-top:16px"><div class="cardbody" style="color:var(--steel)">
+    Select any team, machine or section above to see just its own schedule for the week.</div></div>`;
+  const list = jobsFor(resSel).slice().sort((a, b) => a.start - b.start);
+  const busy = list.reduce((a, w) => a + w.len, 0);
+  const clashes = list.filter(w => sevOf(w.id) !== 'ok').length;
+  const nights = new Set(list.map(w => Math.floor((w.start + 360) / 1440))).size;
+  const sub = resSel.kind === 'team' ? teamById(resSel.id).skill + ' team, based at ' + teamById(resSel.id).base
+    : resSel.kind === 'machine' ? 'Kept at ' + MACHINES.find(m => m.id === resSel.id).depot
+      : 'km ' + secById(resSel.id).km + ' · night window ' + hhmm(windowsFor(resSel.id)[0].s) + '–' + hhmm(windowsFor(resSel.id)[0].e);
+  return `<div class="card" id="respanel" style="margin-top:16px;border-left:3px solid var(--amber)">
+    <div class="cardhead"><div><div class="eyebrow">${resSel.id} — own schedule this week</div>
+      <div style="font-size:14px;margin-top:3px">${resName(resSel)}</div>
+      <div style="font-size:11.5px;color:var(--steel);margin-top:2px">${sub}</div></div>
+      <button class="btn sm" id="closeres">Close</button></div>
+    <div class="cardbody">
+      <div class="rstats">
+        <div><span class="eyebrow">Jobs</span><b>${list.length}</b></div>
+        <div><span class="eyebrow">Booked</span><b>${dur(busy)}</b></div>
+        <div><span class="eyebrow">Nights out</span><b>${nights}</b></div>
+        <div><span class="eyebrow">With clashes</span><b style="color:${clashes ? 'var(--red)' : 'var(--green)'}">${clashes}</b></div>
+      </div>
+      ${strip(list)}
+      ${list.length ? `<div class="tblwrap" style="margin-top:14px"><table><thead><tr>
+        <th>Job</th><th>What</th><th>${resSel.kind === 'sec' ? 'Team' : 'Section'}</th><th>Night</th><th>Time</th><th>Length</th><th>Status</th></tr></thead><tbody>
+        ${list.map(w => { const sv = sevOf(w.id); return `<tr class="pick" data-jump="${w.id}">
+          <td class="m" style="color:var(--amber)">${w.id}</td><td>${w.title}</td>
+          <td class="m">${resSel.kind === 'sec' ? teamById(w.team).name : w.sec}</td>
+          <td class="m">${dayLab(w.start + 720)}</td><td class="m">${hhmm(w.start)}–${hhmm(w.start + w.len)}</td>
+          <td class="m">${dur(w.len)}</td>
+          <td class="m" style="color:${sv === 'bad' ? 'var(--red)' : sv === 'warn' ? 'var(--amber)' : 'var(--green)'}">${sv === 'bad' ? 'clash' : sv === 'warn' ? 'warning' : 'ok'}</td></tr>`; }).join('')}
+        </tbody></table></div>` : '<p style="color:var(--steel);margin-top:12px">Nothing booked this week.</p>'}
+      <p style="font-size:11px;color:var(--steel);margin-top:10px">Click any row or bar to open that job on the schedule.</p>
+    </div></div>`;
+}
+function assets() {
+  const totalNight = 7 * 240;
+  const load = id => JOBS.filter(w => w.team === id || w.mc.includes(id)).reduce((a, w) => a + w.len, 0);
+  const barOf = p => `<div class="bar"><i style="width:${Math.min(100, p)}%;background:${p > 85 ? 'var(--red)' : p > 60 ? 'var(--amber)' : 'var(--green)'}"></i></div>`;
+  const row = (o, kind, extra) => {
+    const l = load(o.id), p = Math.round(l / totalNight * 100);
+    const on = resSel && resSel.kind === kind && resSel.id === o.id;
+    return `<tr class="pick ${on ? 'on' : ''}" data-res="${kind}:${o.id}"><td class="m" style="color:var(--amber)">${o.id}</td><td>${o.name}</td><td class="m">${extra}</td>
+      <td class="m">${dur(l)}</td><td style="min-width:120px">${barOf(p)}<span class="mono" style="font-size:10px;color:var(--steel)">${p}% of night hours</span></td></tr>`;
+  };
+  view.innerHTML = `
+  <div class="viewhead"><h2>Teams and machines</h2>
+    <p>Usage is measured against the night hours available this week, not against the full day — a tamping machine idle at noon is not spare capacity, it can only ever work at night. Click any row to see that team, machine or section's own week.</p></div>
+  <div class="grid2">
+    <div class="card"><div class="cardhead"><div class="eyebrow">Teams · ${TEAMS.length}</div></div>
+      <div class="tblwrap"><table><thead><tr><th>ID</th><th>Team</th><th>Trade / base</th><th>Booked</th><th>Usage</th></tr></thead>
+      <tbody>${TEAMS.map(c => row(c, 'team', c.skill + ' · ' + c.base)).join('')}</tbody></table></div></div>
+    <div class="card"><div class="cardhead"><div class="eyebrow">Machines · ${MACHINES.length}</div></div>
+      <div class="tblwrap"><table><thead><tr><th>ID</th><th>Machine</th><th>Kept at</th><th>Booked</th><th>Usage</th></tr></thead>
+      <tbody>${MACHINES.map(e => row(e, 'machine', e.depot)).join('')}</tbody></table></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="cardhead"><div class="eyebrow">Sections of track</div></div>
+    <div class="tblwrap"><table><thead><tr><th>Section</th><th>Between</th><th>km</th><th>Free each night</th><th>Booked this week</th></tr></thead><tbody>
+    ${SECTIONS.map(sc => {
+      const l = JOBS.filter(w => w.sec === sc.id).reduce((a, w) => a + w.len, 0);
+      const win = windowsFor(sc.id)[0];
+      const on = resSel && resSel.kind === 'sec' && resSel.id === sc.id;
+      return `<tr class="pick ${on ? 'on' : ''}" data-res="sec:${sc.id}"><td class="m" style="color:var(--amber)">${sc.id}</td><td>${sc.name}</td><td class="m">${sc.km}</td>
+        <td class="m">${hhmm(win.s)}–${hhmm(win.e)}</td><td class="m">${dur(l)} of ${dur(7 * (win.e - win.s))}</td></tr>`;
+    }).join('')}</tbody></table></div></div>
+  ${resPanel()}`;
+
+  view.querySelectorAll('[data-res]').forEach(tr => tr.onclick = () => {
+    const [kind, id] = tr.dataset.res.split(':');
+    resSel = (resSel && resSel.kind === kind && resSel.id === id) ? null : { kind, id };
+    render();
+    const pn = document.getElementById('respanel');
+    if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  view.querySelectorAll('[data-jump]').forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    sel = el.dataset.jump; page = 'gantt'; paintNav(); render();
+  });
+  const cr = document.getElementById('closeres'); if (cr) cr.onclick = () => { resSel = null; render(); };
+}
+
+/* ---------- boot ---------- */
+paintShell(); paintNav(); paintStatus(); render();
+document.getElementById('lastpass').textContent = new Date().toLocaleTimeString('en-GB');
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const p = PAGES.find(x => x.k === e.key);
+  if (p) { page = p.id; paintNav(); render(); }
+  if (e.key.toLowerCase() === 'u') undo();
+});
+</script>
